@@ -1,0 +1,40 @@
+{% extends "app_main/base.html" %}
+{% block content %}
+<div class="collection">
+  <div class="detail-nav">
+    <a class="back-link" href="{% if all_artists %}{% url 'app_main:gallery' %}{% else %}{{ work.artist.get_absolute_url }}{% endif %}?page={{ back_page }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}#art-{{ work.uid }}">
+      <i class="bi bi-arrow-left"></i> {% if all_artists %}Gallery{% else %}{{ work.artist.name }}{% endif %}
+    </a>
+    <div class="d-flex gap-2">
+      {% if previous %}<a class="btn btn-light" rel="prev" title="Previous artwork (←)" aria-label="Previous artwork" href="{{ previous.get_absolute_url }}{% querystring %}"><i class="bi bi-chevron-left"></i></a>{% endif %}
+      {% if following %}<a class="btn btn-light" rel="next" title="Next artwork (→)" aria-label="Next artwork" href="{{ following.get_absolute_url }}{% querystring %}"><i class="bi bi-chevron-right"></i></a>{% endif %}
+    </div>
+  </div>
+  <article class="detail">
+    <a class="canvas" href="{{ work.image.url }}" target="_blank" rel="noopener" title="Open full size">
+      <img src="{{ work.image.url }}" width="{{ work.width }}" height="{{ work.height }}" alt="{{ work.title }}">
+    </a>
+    <div class="caption">
+      <a class="person-line" href="{{ work.artist.get_absolute_url }}">
+        {% include "app_main/avatar.html" with artist=work.artist %}
+        <div class="person-text"><strong>{{ work.artist.name }}</strong><span>@{{ work.artist.handle }}</span></div>
+      </a>
+      <h1>{{ work.title }}</h1>
+      {% if work.description %}<p>{{ work.description }}</p>{% endif %}
+      <small>Saved locally · {{ work.width }} × {{ work.height }}</small>
+      <hr>
+      <a class="source" href="https://deepdreamgenerator.com/ddream/{{ work.uid }}" target="_blank" rel="noopener noreferrer">
+        View on Deep Dream Generator <i class="bi bi-box-arrow-up-right"></i>
+      </a>
+    </div>
+  </article>
+</div>
+<script>
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (event.key === 'ArrowLeft') document.querySelector('a[rel="prev"]')?.click();
+    if (event.key === 'ArrowRight') document.querySelector('a[rel="next"]')?.click();
+  });
+</script>
+{% endblock %}

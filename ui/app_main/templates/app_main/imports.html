@@ -1,0 +1,78 @@
+{% extends "app_main/base.html" %}
+{% block meta %}{% if active_job %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
+{% block content %}
+<div class="collection">
+  <header class="heading"><div><h1>Import</h1><p>Deep Dream Generator · @viix</p></div>
+    {% if selected %}
+      <a class="btn btn-outline-primary" href="{{ selected.get_absolute_url }}">View {{ selected.name }}’s gallery</a>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{% url 'app_main:users' %}">All users</a>
+    {% endif %}
+  </header>
+  {% if active_job %}
+  <section class="panel running">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <h2><span class="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true"></span>{{ active_job.get_mode_display }}</h2>
+      <form method="post" action="{% url 'app_main:start_import' %}">
+        {% csrf_token %}
+        <input type="hidden" name="job" value="{{ active_job.pk }}">
+        <button class="btn btn-outline-secondary btn-sm" name="mode" value="stop" {% if active_job.cancel %}disabled{% endif %}>Stop import</button>
+      </form>
+    </div>
+    <p>{% if active_job.cancel %}Stopping after the current batch…{% else %}{{ active_job.message|default:"Starting…" }}{% endif %}</p>
+    {% if active_job.status == 'Sign in' %}<p>Use your Deep Dream Generator email and site password. Keep the Chrome window open until the import finishes.</p>{% endif %}
+    <strong>{{ active_job.added }} new images · {{ active_job.skipped }} already saved</strong>
+  </section>
+  {% else %}
+  <div class="import-grid">
+    <section class="panel">
+      <h2>Artists</h2>
+      <p>Add artists and avatars from <a href="https://deepdreamgenerator.com/u/viix/following" target="_blank" rel="noopener noreferrer">viix’s following list</a>. Manually added users and saved images stay in your collection.</p>
+      <form method="post" action="{% url 'app_main:start_import' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-primary" name="mode" value="following">Sync following</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Artworks</h2>
+      {% if artists %}
+      <form method="post" action="{% url 'app_main:start_import' %}">
+        {% csrf_token %}
+        <label class="form-label mt-3" for="artist">Artist</label>
+        <select class="form-select" id="artist" name="profile">
+          <option value="">All users</option>
+          {% for artist in artists %}<option value="{{ artist.handle }}" {% if artist == selected %}selected{% endif %}>{{ artist.name }} · @{{ artist.handle }}</option>{% endfor %}
+        </select>
+        <label class="form-label mt-3" for="mode">Pages on Deep Dream Generator</label>
+        <select class="form-select" id="mode" name="mode">
+          <option value="recent">Refresh first page</option>
+          <option value="next">Import next page</option>
+          <option value="full">Import all remaining pages</option>
+        </select>
+        <p>Later pages may require sign-in in a separate Chrome window. Import stops if less than 5 GiB is free.</p>
+        <button class="btn btn-primary" type="submit">Start import</button>
+      </form>
+      {% else %}<p>Sync your following list or add a profile in <a href="{% url 'app_main:users' %}">Users</a> first.</p>{% endif %}
+    </section>
+  </div>
+  {% endif %}
+  {% if history %}
+    <h2 class="mt-4 mb-3">Recent imports</h2>
+    <div class="history">
+      {% for job in history %}
+        <div>
+          <div>
+            <strong>{{ job.get_mode_display }}</strong>
+            {% if job.handle and job.status == 'Done' or job.handle and job.status == 'Partial' %}<a href="{% url 'app_main:artist' job.handle %}">@{{ job.handle }}</a>{% endif %}
+            <small>{{ job.message }}{% if job.mode != 'following' %} · {{ job.added }} new · {{ job.skipped }} existing{% endif %}</small>
+          </div>
+          <div class="text-end">
+            <span class="{% if job.status == 'Done' %}text-success{% else %}text-danger{% endif %}">{{ job.status }}</span>
+            <small>{{ job.updated|date:"d M, H:i" }} UTC</small>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

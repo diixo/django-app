@@ -1,0 +1,10 @@
+{% if active_job %}
+  <a class="import-link" href="{% url 'app_main:imports' %}">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    {% if active_job.status == 'Sign in' %}Sign in to continue{% else %}Import in progress{% endif %}
+    · {{ active_job.added }} new images <i class="bi bi-arrow-right"></i>
+  </a>
+{% endif %}
+{% if q %}
+  <a class="filter-tag" href="{{ request.path }}">{{ q }} <i class="bi bi-x-lg"></i></a>
+{% endif %}
